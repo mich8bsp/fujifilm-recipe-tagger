@@ -1,0 +1,120 @@
+# Fujifilm X-T30 II (X-Trans IV) Film Simulation Recipes
+#
+# film_mode:           exact string as reported by ExifTool "Film Mode" field
+#                      verify against real photos with: exiftool -FilmMode photo.jpg
+# wb_red / wb_blue:    in recipe units (-9 to +9), matching camera menu values
+#                      ExifTool "White Balance Fine Tune" raw units are divided by 20
+#
+# NOTE: Classic Negative shows as "Classic Negative" in ExifTool output.
+#       Kelvin WB shows as "Kelvin" in ExifTool output.
+
+recipes:
+  - name: "Kodachrome64"
+    # Classic Kodachrome slide film look — warm, punchy, fine-grain
+    # Source: Ritchie Roesch / Fuji X Weekly (X-Trans IV / X100V version)
+    film_mode: "Classic Chrome"
+    saturation: 2
+    sharpness: 1
+    highlight_tone: 0
+    shadow_tone: 0
+    noise_reduction: -4
+    clarity: 3
+    color_chrome_effect: "Strong"
+    color_chrome_fx_blue: "Weak"
+    white_balance: "Daylight"
+    wb_red: 2
+    wb_blue: -5
+
+  - name: "Superia800"
+    # Fujicolor Superia X-tra 800 consumer film — gritty, saturated, punchy
+    # Source: Ritchie Roesch / Fuji X Weekly (X100V / Classic Negative version)
+    film_mode: "Classic Negative"
+    saturation: -1
+    sharpness: -1
+    highlight_tone: -1
+    shadow_tone: 1
+    noise_reduction: -4
+    clarity: -4
+    color_chrome_effect: "Strong"
+    color_chrome_fx_blue: "Weak"
+    white_balance: "Daylight"
+    wb_red: -1
+    wb_blue: -3
+
+  - name: "PacificBlues"
+    # Inspired by Lucy Laucht's Positano Blues — vivid, warm, deep blues
+    # Source: Ritchie Roesch / Fuji X Weekly (X-Trans IV version)
+    film_mode: "Classic Negative"
+    saturation: 4
+    sharpness: -2
+    highlight_tone: -2
+    shadow_tone: 3
+    noise_reduction: -4
+    clarity: -3
+    color_chrome_effect: "Strong"
+    color_chrome_fx_blue: "Strong"
+    white_balance: "Kelvin"
+    wb_red: 1
+    wb_blue: -3
+
+  - name: "ReggiesPortra"
+    # Kodak Portra 400 look, tuned for AWB versatility — by Reggie Ballesteros
+    # Source: reggiebphotography.com / Fuji X Weekly (X-Trans IV version)
+    film_mode: "Classic Chrome"
+    saturation: 2
+    sharpness: -2
+    highlight_tone: -1
+    shadow_tone: -1
+    noise_reduction: -4
+    clarity: 0
+    color_chrome_effect: "Strong"
+    color_chrome_fx_blue: "Weak"
+    white_balance: "Auto"
+    wb_red: 2
+    wb_blue: -4
+
+  - name: "JasonVongAnime"
+    # Anime-inspired look — vivid colours, crushed tones — by Jason Vong
+    # Source: Jason Vong YouTube (works on X-T30 II / X-Trans IV)
+    film_mode: "Classic Chrome"
+    saturation: 4
+    sharpness: -2
+    highlight_tone: -2
+    shadow_tone: -2
+    noise_reduction: -4
+    color_chrome_effect: "Strong"
+    color_chrome_fx_blue: "Off"
+    white_balance: "Daylight"
+    # clarity and wb fine-tune not specified in source — omitted
+
+  - name: "Serrs500T"
+    # Kodak Vision3 500T tungsten motion picture film — blue-heavy night look
+    # Source: Serr / Fuji X Weekly (X-Trans IV version)
+    film_mode: "Classic Chrome"
+    saturation: -1
+    sharpness: -1
+    highlight_tone: -2
+    shadow_tone: -1
+    noise_reduction: -2
+    clarity: 0
+    color_chrome_effect: "Strong"
+    color_chrome_fx_blue: "Strong"
+    white_balance: "Kelvin"
+    wb_red: -1
+    wb_blue: 4
+
+  - name: "Natura1600"
+    # Fujicolor Natura 1600 high-ISO film — faded, grain-heavy, cool shadows
+    # Source: Ritchie Roesch / Fuji X Weekly (X-Trans IV / X-E4 version)
+    film_mode: "Classic Negative"
+    saturation: -2
+    sharpness: -2
+    highlight_tone: -1.5
+    shadow_tone: 1.5
+    noise_reduction: -4
+    clarity: -4
+    color_chrome_effect: "Strong"
+    color_chrome_fx_blue: "Strong"
+    white_balance: "Kelvin"
+    wb_red: -1
+    wb_blue: -2

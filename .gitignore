@@ -1,0 +1,4 @@
+examples/*_tagged.JPG
+.claude/
+__pycache__/
+*.pyc
