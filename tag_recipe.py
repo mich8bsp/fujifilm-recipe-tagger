@@ -134,6 +134,20 @@ def _normalise_fields(raw: dict) -> dict:
     return fields
 
 
+def _format_recipe_parameters(photo_fields: dict) -> str:
+    """Format extracted photo settings as a copy-friendly YAML block."""
+    if not photo_fields:
+        return "    (no recipe parameters found in EXIF)"
+
+    rendered = yaml.safe_dump(
+        photo_fields,
+        sort_keys=False,
+        default_flow_style=False,
+        allow_unicode=True,
+    ).rstrip()
+    return "\n".join(f"    {line}" for line in rendered.splitlines())
+
+
 # ---------------------------------------------------------------------------
 # Matching logic
 # ---------------------------------------------------------------------------
@@ -331,6 +345,8 @@ def main(files, recipes_path, dry_run, in_place, threshold, force):
                 click.echo(f"{label} → NO MATCH           (top candidate: {top_name}, score: {top_score:.2f})")
             else:
                 click.echo(f"{label} → NO MATCH           (no recipe passed Film Mode filter)")
+            click.echo("  Recipe parameters:")
+            click.echo(_format_recipe_parameters(photo_fields))
             continue
 
         if status == "ambiguous":
