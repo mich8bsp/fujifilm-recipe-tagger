@@ -25,6 +25,20 @@ recipes:
     wb_red: 2
     wb_blue: -5
 
+  - name: "Kodachrome 64 X-Trans V"
+    film_mode: "Classic Chrome"
+    saturation: 2
+    sharpness: 1
+    highlight_tone: 0
+    shadow_tone: 0.5
+    noise_reduction: -4
+    clarity: 3
+    color_chrome_effect: "Strong"
+    color_chrome_fx_blue: "Off"
+    white_balance: "Daylight"
+    wb_red: 2
+    wb_blue: -5
+
   - name: "Superia800"
     # Fujicolor Superia X-tra 800 consumer film — gritty, saturated, punchy
     # Source: Ritchie Roesch / Fuji X Weekly (X100V / Classic Negative version)
@@ -53,6 +67,20 @@ recipes:
     clarity: -3
     color_chrome_effect: "Strong"
     color_chrome_fx_blue: "Strong"
+    white_balance: "Kelvin"
+    wb_red: 1
+    wb_blue: -3
+
+  - name: "Pacific Blues"
+    film_mode: "Classic Negative"
+    saturation: 4
+    sharpness: -2
+    highlight_tone: -2
+    shadow_tone: 3
+    noise_reduction: -4
+    clarity: -3
+    color_chrome_effect: "Strong"
+    color_chrome_fx_blue: "Weak"
     white_balance: "Kelvin"
     wb_red: 1
     wb_blue: -3
@@ -117,4 +145,60 @@ recipes:
     color_chrome_fx_blue: "Strong"
     white_balance: "Kelvin"
     wb_red: -1
+    wb_blue: -2
+
+  - name: "Duskwood Negative"
+    film_mode: "Classic Negative"
+    saturation: 3
+    sharpness: 2
+    highlight_tone: -1
+    shadow_tone: -2
+    noise_reduction: -4
+    clarity: 3
+    color_chrome_effect: "Strong"
+    color_chrome_fx_blue: "Strong"
+    white_balance: "Daylight"
+    wb_red: 4
+    wb_blue: -2
+
+  - name: "CoastalBreezeV1"
+    film_mode: "Classic Negative"
+    saturation: 1
+    sharpness: 1
+    highlight_tone: -1
+    shadow_tone: -1
+    noise_reduction: -4
+    clarity: 2
+    color_chrome_effect: "Strong"
+    color_chrome_fx_blue: "Weak"
+    white_balance: "Daylight"
+    wb_red: -1
+    wb_blue: 1
+
+  - name: "Kodak Tri-X 500"
+    film_mode: "Acros"
+    # saturation omitted: Acros is B&W, Saturation tag reports "Acros" (not a number)
+    sharpness: 1
+    highlight_tone: 0
+    shadow_tone: 3
+    noise_reduction: -4
+    clarity: 4
+    color_chrome_effect: "Strong"
+    color_chrome_fx_blue: "Off"
+    white_balance: "Daylight"
+    wb_red: 9
+    wb_blue: -9
+
+  - name: "LeicaX"
+    film_mode: "Classic Chrome"
+    saturation: 4
+    sharpness: 0
+    highlight_tone: -1
+    shadow_tone: 0
+    noise_reduction: -4
+    clarity: 0
+    color_chrome_effect: "Strong"
+    color_chrome_fx_blue: "Strong"
+    white_balance: "Auto"
+    wb_red: 1
     wb_blue: -2

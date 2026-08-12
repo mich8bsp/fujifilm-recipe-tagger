@@ -48,7 +48,6 @@ WEIGHTS = {
     "highlight_tone":       1.5,
     "shadow_tone":          1.5,
     "noise_reduction":      1.0,
-    "clarity":              1.0,
     "sharpness":            1.0,
 }
 
@@ -59,6 +58,22 @@ STRING_FIELDS = {
 
 _NUMERIC_RE = re.compile(r"([+-]?\d+(?:\.\d+)?)")
 _WB_FINE_TUNE_RE = re.compile(r"Red\s*([+-]?\d+),\s*Blue\s*([+-]?\d+)", re.IGNORECASE)
+
+# ExifTool's FilmMode tag has no entries for Acros/Monochrome/Sepia — Fujifilm
+# encodes those film simulations inside the Saturation tag instead. When
+# Saturation holds one of these strings, it's a film-mode signal, not an
+# intensity value, so it overrides film_mode and is excluded from scoring.
+_MONOCHROME_FILM_MODES = {
+    "acros":               "Acros",
+    "acros red filter":    "Acros Red Filter",
+    "acros yellow filter": "Acros Yellow Filter",
+    "acros green filter":  "Acros Green Filter",
+    "none (b&w)":          "Monochrome",
+    "b&w red filter":      "Monochrome Red Filter",
+    "b&w yellow filter":   "Monochrome Yellow Filter",
+    "b&w green filter":    "Monochrome Green Filter",
+    "b&w sepia":           "Sepia",
+}
 
 
 # ---------------------------------------------------------------------------
@@ -91,6 +106,17 @@ def _normalise_fields(raw: dict) -> dict:
     if (v := get("FilmMode")) is not None:
         fields["film_mode"] = str(v).strip()
 
+    # Saturation: either a numeric color intensity, or (for Acros/Monochrome/
+    # Sepia) the actual film-mode indicator — see _MONOCHROME_FILM_MODES.
+    if (v := get("Saturation")) is not None:
+        mono_mode = _MONOCHROME_FILM_MODES.get(str(v).strip().lower())
+        if mono_mode:
+            fields["film_mode"] = mono_mode
+        else:
+            parsed = _parse_numeric(v)
+            if parsed is not None:
+                fields["saturation"] = parsed
+
     # White balance (string)
     if (v := get("WhiteBalance")) is not None:
         fields["white_balance"] = str(v).strip()
@@ -104,7 +130,6 @@ def _normalise_fields(raw: dict) -> dict:
 
     # Numeric tone/quality fields
     for exif_key, field_name in [
-        ("Saturation",            "saturation"),
         ("HighlightTone",         "highlight_tone"),
         ("ShadowTone",            "shadow_tone"),
         ("NoiseReduction",        "noise_reduction"),
@@ -132,6 +157,42 @@ def _normalise_fields(raw: dict) -> dict:
             fields[field_name] = str(v).strip()
 
     return fields
+
+
+SUMMARY_FIELD_LABELS = [
+    ("film_mode",            "Film Simulation"),
+    ("grain_roughness",      "Grain"),
+    ("color_chrome_effect",  "CCFX"),
+    ("color_chrome_fx_blue", "CCFX Blue"),
+    ("white_balance",        "WB"),
+    ("dynamic_range",        "DR"),
+    ("highlight_tone",       "Highlight"),
+    ("shadow_tone",          "Shadow"),
+    ("saturation",           "Color"),
+    ("sharpness",            "Sharpness"),
+]
+
+
+def dedupe_fields(field_dicts: list[dict]) -> list[dict]:
+    """Collapse a list of field dicts to unique settings, preserving first-seen order."""
+    seen = {}
+    for f in field_dicts:
+        key = tuple(sorted(f.items()))
+        seen.setdefault(key, f)
+    return list(seen.values())
+
+
+def format_recipe_summary_block(fields: dict) -> str:
+    """Format photo settings as a recipe-shaped block using the requested field labels."""
+    lines = []
+    for key, label in SUMMARY_FIELD_LABELS:
+        val = fields.get(key)
+        if key == "white_balance" and val is not None:
+            wb_red, wb_blue = fields.get("wb_red"), fields.get("wb_blue")
+            if wb_red is not None and wb_blue is not None:
+                val = f"{val} (R{wb_red:+g}, B{wb_blue:+g})"
+        lines.append(f"    {label}: {val if val is not None else '-'}")
+    return "\n".join(lines)
 
 
 def _format_recipe_parameters(photo_fields: dict) -> str:
@@ -317,6 +378,8 @@ def main(files, recipes_path, dry_run, in_place, threshold, force):
         click.echo(f"ERROR: exiftool failed: {e}", err=True)
         sys.exit(1)
 
+    unmatched_fields = []  # photo_fields for anything that wasn't a 100% match
+
     for filepath in jpeg_files:
         name  = Path(filepath).name
         label = name.ljust(col_width)
@@ -345,8 +408,11 @@ def main(files, recipes_path, dry_run, in_place, threshold, force):
                 click.echo(f"{label} → NO MATCH           (top candidate: {top_name}, score: {top_score:.2f})")
             else:
                 click.echo(f"{label} → NO MATCH           (no recipe passed Film Mode filter)")
+            film_simulation = photo_fields.get("film_mode", "(not found in EXIF)")
+            click.echo(f"  Film simulation: {film_simulation}")
             click.echo("  Recipe parameters:")
             click.echo(_format_recipe_parameters(photo_fields))
+            unmatched_fields.append(photo_fields)
             continue
 
         if status == "ambiguous":
@@ -358,11 +424,21 @@ def main(files, recipes_path, dry_run, in_place, threshold, force):
             pct = int(conf * 100)
             click.echo(f"{label} → {rec_name:<20} (confidence: {pct}%)")
 
+        if conf is None or conf < 1.0:
+            unmatched_fields.append(photo_fields)
+
         if not dry_run:
             try:
                 _write_recipe_tag(filepath, rec_name, in_place)
             except Exception as exc:
                 click.echo(f"  ERROR writing tag to {name}: {exc}", err=True)
+
+    if unmatched_fields:
+        click.echo()
+        click.echo("Settings for photos without a 100% recipe match (unique combos):")
+        for fields in dedupe_fields(unmatched_fields):
+            click.echo()
+            click.echo(format_recipe_summary_block(fields))
 
 
 if __name__ == "__main__":
