@@ -1,6 +1,6 @@
 # fujifilm-recipe-tagger
 
-Reads Fujifilm EXIF metadata from X-T30 II JPEGs, matches each photo against your film simulation recipes, and writes a `recipe:Name` IPTC keyword so the recipe name appears automatically as a tag when you upload to Flickr.
+Reads Fujifilm EXIF metadata from JPEGs, matches each photo against your film simulation recipes, and writes a `recipe:Name` IPTC keyword so the recipe name appears automatically as a tag when you upload to Flickr.
 
 ## How it works
 
